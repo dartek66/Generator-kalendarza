@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Generator karty kalendarza A4 - Święta PL</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=Montserrat:wght@500;700;800&family=Merriweather:wght@400;700&family=Oswald:wght@400;500;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eceff3;
+      --panel: #f8fafc;
+      --paper: #ffffff;
+      --ink: #111111;
+      --muted: #66707c;
+      --line: #1a1a1a;
+      --soft-line: #d8dee6;
+      --accent: #c62828;
+      --weekend: #f3f5f7;
+      --adjacent: #9aa3ad;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.1);
+
+      --paper-w: 210mm;
+      --paper-h: 297mm;
+
+      --font-main: "Inter", sans-serif;
+      --scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background: linear-gradient(180deg, #f4f6f8 0%, #e8edf2 100%);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: minmax(310px, 380px) 1fr;
+      gap: 24px;
+      padding: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(248, 250, 252, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+      border-radius: 22px;
+      padding: 24px;
+      position: sticky;
+      top: 16px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 3.7vw, 3.4rem);
+      line-height: 0.94;
+      letter-spacing: -0.04em;
+      font-weight: 800;
+    }
+
+    .lead {
+      margin: 0 0 24px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 0.98rem;
+    }
+
+    .controls {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #1f252d;
+    }
+
+    .field select,
+    .field input {
+      width: 100%;
+      border: 1.5px solid #d7dee7;
+      background: #fff;
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 14px 15px;
+      font: inherit;
+      font-size: 1rem;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .field select:focus,
+    .field input:focus {
+      outline: none;
+      border-color: #111;
+      box-shadow: 0 0 0 4px rgba(17, 17, 17, 0.07);
+      transform: translateY(-1px);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-primary {
+      background: #111;
+      color: #fff;
+      box-shadow: 0 12px 28px rgba(17, 17, 17, 0.16);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 34px rgba(17, 17, 17, 0.22);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: #111;
+      border: 1.5px solid #d7dee7;
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      border-color: #111;
+    }
+
+    .hint {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid #e3e8ee;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 0.92rem;
+    }
+
+    .stage {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .paper-wrap {
+      width: min(100%, calc(var(--paper-w) + 16px));
+      overflow: auto;
+      padding: 4px;
+    }
+
+    .calendar-sheet {
+      width: var(--paper-w);
+      min-height: var(--paper-h);
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 0 18px 58px rgba(0, 0, 0, 0.12);
+      position: relative;
+      padding: 10mm;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 5mm;
+      font-family: var(--font-main);
+      font-size: calc(12pt * var(--scale));
+    }
+
+    .calendar-sheet::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 1.1mm solid var(--line);
+      pointer-events: none;
+    }
+
+    .sheet-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8mm;
+      align-items: end;
+      border-bottom: 0.7mm solid var(--line);
+      padding-bottom: 4mm;
+    }
+
+    .month-title {
+      margin: 0;
+      font-size: calc(20mm * var(--scale));
+      line-height: 0.9;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      word-break: break-word;
+    }
+
+    .year-title {
+      margin: 0;
+      font-size: calc(15mm * var(--scale));
+      line-height: 1;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: auto repeat(6, 1fr);
+      border: 0.7mm solid var(--line);
+      min-height: 0;
+    }
+
+    .dow,
+    .cell {
+      border-right: 0.35mm solid var(--line);
+      border-bottom: 0.35mm solid var(--line);
+      min-width: 0;
+    }
+
+    .dow:nth-child(7) {
+      border-right: none;
+    }
+
+    .dow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3mm 1mm;
+      text-align: center;
+      background: #eff2f5;
+      font-size: calc(5.2mm * var(--scale));
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+    }
+
+    .dow.weekend {
+      color: var(--accent);
+      background: #e9edf1;
+    }
+
+    .cell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      min-height: 28mm;
+      padding: 3mm 2.5mm 2.2mm;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .cell.weekend {
+      background: var(--weekend);
+    }
+
+    .cell.adjacent-month {
+      background: #fafbfc;
+      color: var(--adjacent);
+      font-weight: 700;
+    }
+
+    .cell.holiday {
+      background-color: #fce4e4;
+      color: #b71c1c;
+      font-weight: 700;
+    }
+
+    .date {
+      margin: 0;
+      font-size: calc(9mm * var(--scale));
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+    }
+
+    .notes-line {
+      margin-top: auto;
+      border-top: 0.25mm solid #dbe1e8;
+      height: 0;
+    }
+
+    .sheet-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      border-top: 0.5mm solid var(--line);
+      padding-top: 3mm;
+      font-size: calc(3.2mm * var(--scale));
+      color: var(--muted);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    @media (max-width: 1100px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        position: relative;
+        top: auto;
+      }
+
+      .stage {
+        justify-content: flex-start;
+      }
+
+      .paper-wrap {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .app {
+        padding: 12px;
+        gap: 14px;
+      }
+
+      .panel {
+        padding: 18px;
+        border-radius: 18px;
+      }
+
+      .paper-wrap {
+        background: #dfe5eb;
+        border-radius: 18px;
+        padding: 8px;
+      }
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      .app {
+        display: block;
+        padding: 0;
+        margin: 0;
+      }
+
+      .panel {
+        display: none !important;
+      }
+
+      .paper-wrap {
+        width: auto;
+        overflow: visible;
+        padding: 0;
+        margin: 0;
+      }
+
+      .calendar-sheet {
+        width: var(--paper-w);
+        min-height: var(--paper-h);
+        box-shadow: none;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <aside class="panel">
+      <p class="eyebrow">Generator wydruku A4</p>
+      <h1>Karta kalendarza biurowego</h1>
+      <p class="lead">
+        Wybierz miesiąc, rok, orientację, krój czcionki i skalę tekstu. Aplikacja wygeneruje prostą, czytelną kartę ścienną do druku.
+      </p>
+
+      <form class="controls" id="calendarForm">
+        <div class="field">
+          <label for="month">Miesiąc</label>
+          <select id="month" name="month">
+            <option value="0">Styczeń</option>
+            <option value="1">Luty</option>
+            <option value="2">Marzec</option>
+            <option value="3">Kwiecień</option>
+            <option value="4">Maj</option>
+            <option value="5">Czerwiec</option>
+            <option value="6">Lipiec</option>
+            <option value="7">Sierpień</option>
+            <option value="8">Wrzesień</option>
+            <option value="9">Październik</option>
+            <option value="10">Listopad</option>
+            <option value="11">Grudzień</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="year">Rok</label>
+          <input id="year" name="year" type="number" min="1900" max="2100" step="1" />
+        </div>
+
+        <div class="field">
+          <label for="orientation">Orientacja wydruku</label>
+          <select id="orientation" name="orientation">
+            <option value="portrait">Pionowa (A4)</option>
+            <option value="landscape">Pozioma (A4)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="fontFamily">Krój czcionki</label>
+          <select id="fontFamily" name="fontFamily">
+            <option value="Inter">Bezszeryfowy (Inter)</option>
+            <option value="Montserrat">Wyrazisty (Montserrat)</option>
+            <option value="Merriweather">Szeryfowy / Elegancki (Merriweather)</option>
+            <option value="Oswald">Wysoki / Drukowany (Oswald)</option>
+            <option value="Courier Prime">Maszynopis (Courier)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="fontScale">Wielkość tekstu</label>
+          <select id="fontScale" name="fontScale">
+            <option value="0.85">85% — mała</option>
+            <option value="1.00" selected>100% — standardowa</option>
+            <option value="1.15">115% — większa</option>
+            <option value="1.30">130% — duża</option>
+            <option value="1.45">145% — gigantyczna</option>
+          </select>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary">Generuj kalendarz</button>
+          <button type="button" class="btn-secondary" id="printBtn">Drukuj / Zapisz PDF</button>
+          <button type="button" class="btn-secondary" id="todayBtn">Bieżący miesiąc</button>
+        </div>
+      </form>
+    </aside>
+
+    <section class="stage" aria-label="Podgląd kalendarza">
+      <div class="paper-wrap">
+        <article class="calendar-sheet" id="sheet">
+          <header class="sheet-header">
+            <h2 class="month-title" id="monthTitle">Styczeń</h2>
+            <p class="year-title" id="yearTitle">2026</p>
+          </header>
+
+          <section class="calendar-grid" id="calendarGrid" aria-label="Siatka kalendarza"></section>
+
+          <footer class="sheet-footer">
+            <span id="footerLabel">Miesięczny planer biurowy</span>
+          </footer>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const monthNames = [
+      "Styczeń",
+      "Luty",
+      "Marzec",
+      "Kwiecień",
+      "Maj",
+      "Czerwiec",
+      "Lipiec",
+      "Sierpień",
+      "Wrzesień",
+      "Październik",
+      "Listopad",
+      "Grudzień",
+    ];
+
+    const dayNames = ["Pon", "Wt", "Śr", "Czw", "Pt", "Sob", "Niedz"];
+
+    const monthEl = document.getElementById("month");
+    const yearEl = document.getElementById("year");
+    const orientationEl = document.getElementById("orientation");
+    const fontFamilyEl = document.getElementById("fontFamily");
+    const fontScaleEl = document.getElementById("fontScale");
+    const monthTitleEl = document.getElementById("monthTitle");
+    const yearTitleEl = document.getElementById("yearTitle");
+    const calendarGrid = document.getElementById("calendarGrid");
+    const printBtn = document.getElementById("printBtn");
+    const todayBtn = document.getElementById("todayBtn");
+    const form = document.getElementById("calendarForm");
+    const sheet = document.getElementById("sheet");
+    const footerLabel = document.getElementById("footerLabel");
+
+    // Funkcja do obliczenia daty Wielkanocy (algorytm Meeusa/Jonesa)
+    function easterDate(year) {
+      const f = Math.floor,
+        G = year % 19,
+        C = f(year / 100),
+        H = (C - f(C / 4) - f((8 * C + 13) / 25) + 19 * G + 15) % 30,
+        I = H - f(H / 28) * (1 - f(29 / (H + 1)) * f((21 - G) / 11)),
+        J = (year + f(year / 4) + I + 2 - C + f(C / 4)) % 7,
+        L = I - J,
+        month = 3 + f((L + 40) / 44),
+        day = L + 28 - 31 * f(month / 4);
+      return { month: month - 1, day }; // month 0-based
+    }
+
+    // Lista świąt stałych (miesiąc 0-based)
+    const fixedHolidays = {
+      "0-1": "Nowy Rok",
+      "0-6": "Trzech Króli",
+      "4-1": "Święto Pracy",
+      "4-3": "Święto Konstytucji 3 Maja",
+      "7-15": "Wniebowzięcie NMP",
+      "10-1": "Wszystkich Świętych",
+      "10-11": "Narodowe Święto Niepodległości",
+      "11-25": "Boże Narodzenie",
+      "11-26": "Drugi dzień Bożego Narodzenia",
+    };
+
+    // Funkcja do sprawdzenia, czy dzień jest świętem lub weekendem
+    function isHoliday(year, month, day) {
+      // Sprawdź święta stałe
+      if (fixedHolidays[`${month}-${day}`]) return true;
+
+      // Oblicz Wielkanoc i święta ruchome
+      const easter = easterDate(year);
+      const easterDateObj = new Date(year, easter.month, easter.day);
+      const easterMonday = new Date(year, easter.month, easter.day + 1);
+
+      // Boże Ciało - 60 dni po Wielkanocy
+      const corpusChristi = new Date(easterDateObj);
+      corpusChristi.setDate(corpusChristi.getDate() + 60);
+
+      const currentDate = new Date(year, month, day);
+
+      // Wielkanoc
+      if (currentDate.getTime() === easterDateObj.getTime()) return true;
+
+      // Poniedziałek Wielkanocny
+      if (currentDate.getTime() === easterMonday.getTime()) return true;
+
+      // Boże Ciało
+      if (currentDate.getTime() === corpusChristi.getTime()) return true;
+
+      // Weekend (sobota=6, niedziela=0)
+      const weekday = currentDate.getDay();
+      if (weekday === 0 || weekday === 6) return true;
+
+      return false;
+    }
+
+    function getMondayFirstOffset(year, month) {
+      const firstDay = new Date(year, month, 1).getDay();
+      return (firstDay + 6) % 7;
+    }
+
+    function daysInMonth(year, month) {
+      return new Date(year, month + 1, 0).getDate();
+    }
+
+    function applyLayoutOptions() {
+      const orientation = orientationEl.value;
+      const scale = fontScaleEl.value;
+      const selectedFont = fontFamilyEl.value;
+
+      const fontMap = {
+        Inter: '"Inter", sans-serif',
+        Montserrat: '"Montserrat", sans-serif',
+        Merriweather: '"Merriweather", serif',
+        Oswald: '"Oswald", sans-serif',
+        "Courier Prime": '"Courier Prime", monospace',
+      };
+
+      document.documentElement.style.setProperty(
+        "--font-main",
+        fontMap[selectedFont] || '"Inter", sans-serif'
+      );
+      document.documentElement.style.setProperty("--scale", scale);
+
+      if (orientation === "landscape") {
+        document.documentElement.style.setProperty("--paper-w", "297mm");
+        document.documentElement.style.setProperty("--paper-h", "210mm");
+      } else {
+        document.documentElement.style.setProperty("--paper-w", "210mm");
+        document.documentElement.style.setProperty("--paper-h", "297mm");
+      }
+    }
+
+    function buildCalendar(year, month) {
+      applyLayoutOptions();
+
+      monthTitleEl.textContent = monthNames[month];
+      yearTitleEl.textContent = year;
+      footerLabel.textContent = `${monthNames[month]} ${year} — miesięczny planer biurowy`;
+
+      calendarGrid.innerHTML = "";
+
+      dayNames.forEach((name, index) => {
+        const dow = document.createElement("div");
+        dow.className = "dow" + (index >= 5 ? " weekend" : "");
+        dow.textContent = name;
+        calendarGrid.appendChild(dow);
+      });
+
+      const offset = getMondayFirstOffset(year, month);
+      const currentMonthDays = daysInMonth(year, month);
+
+      const prevMonth = month === 0 ? 11 : month - 1;
+      const prevYear = month === 0 ? year - 1 : year;
+      const prevMonthDays = daysInMonth(prevYear, prevMonth);
+
+      const totalCells = 42;
+
+      for (let i = 0; i < totalCells; i++) {
+        const weekdayIndex = i % 7;
+        const dayNumber = i - offset + 1;
+        const cell = document.createElement("div");
+        const classes = ["cell"];
+
+        if (weekdayIndex >= 5) classes.push("weekend");
+
+        if (dayNumber < 1) {
+          classes.push("adjacent-month");
+          const prevDate = prevMonthDays + dayNumber;
+          cell.innerHTML = `<p class="date">${prevDate}</p><div class="notes-line"></div>`;
+        } else if (dayNumber > currentMonthDays) {
+          classes.push("adjacent-month");
+          const nextDate = dayNumber - currentMonthDays;
+          cell.innerHTML = `<p class="date">${nextDate}</p><div class="notes-line"></div>`;
+        } else {
+          if (isHoliday(year, month, dayNumber)) classes.push("holiday");
+          cell.innerHTML = `<p class="date">${dayNumber}</p><div class="notes-line"></div>`;
+        }
+
+        if ((i + 1) % 7 === 0) {
+          cell.style.borderRight = "none";
+        }
+
+        if (i >= 35) {
+          cell.style.borderBottom = "none";
+        }
+
+        cell.className = classes.join(" ");
+        calendarGrid.appendChild(cell);
+      }
+    }
+
+    function generateFromInputs() {
+      const year = parseInt(yearEl.value, 10);
+      const month = parseInt(monthEl.value, 10);
+
+      if (Number.isNaN(year) || year < 1900 || year > 2100) {
+        alert("Podaj poprawny rok z zakresu 1900–2100.");
+        yearEl.focus();
+        return;
+      }
+
+      buildCalendar(year, month);
+    }
+
+    function setCurrentMonth() {
+      const now = new Date();
+      monthEl.value = now.getMonth();
+      yearEl.value = now.getFullYear();
+      buildCalendar(now.getFullYear(), now.getMonth());
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      generateFromInputs();
+    });
+
+    [monthEl, yearEl, orientationEl, fontFamilyEl, fontScaleEl].forEach((el) => {
+      el.addEventListener("change", () => {
+        const year = parseInt(yearEl.value, 10);
+        const month = parseInt(monthEl.value, 10);
+        if (!Number.isNaN(year) && !Number.isNaN(month)) {
+          buildCalendar(year, month);
+        }
+      });
+    });
+
+    printBtn.addEventListener("click", () => window.print());
+    todayBtn.addEventListener("click", setCurrentMonth);
+
+    setCurrentMonth();
+  </script>
+</body>
+</html>
