@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wall Calendar Print Studio — International A4 Generator</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Inter:wght@400;600;800;900&family=Merriweather:wght@400;700;900&family=Montserrat:wght@500;700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style id="printOrientationStyle">
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0;
+            }
+        }
+    </style>
+    
+    <style>
+        :root {
+            --font-family: 'Inter', sans-serif;
+            --font-scale: 1;
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f1f5f9;
+            --text-dark: #0f172a;
+            --border-color: #000000;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* App Header */
+        .app-header {
+            width: 100%;
+            max-width: 1100px;
+            margin-bottom: 20px;
+            background: #ffffff;
+            padding: 20px 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            border: 1px solid #e2e8f0;
+            flex-wrap: wrap;
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-icon {
+            background: #eff6ff;
+            color: var(--primary-color);
+            padding: 12px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .header-text h1 {
+            font-size: 20px;
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -0.02em;
+            margin-bottom: 2px;
+        }
+
+        .header-text p {
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .ui-lang-picker {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #eff6ff;
+            padding: 10px 18px;
+            border-radius: 10px;
+            border: 2px solid var(--primary-color);
+            font-size: 15px;
+            font-weight: 700;
+            color: #1e40af;
+            box-shadow: 0 2px 5px rgba(37, 99, 235, 0.12);
+        }
+
+        /* Controls Panel */
+        .controls-panel {
+            background: #ffffff;
+            padding: 22px 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            width: 100%;
+            max-width: 1100px;
+            margin-bottom: 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+            align-items: end;
+            border: 1px solid #e2e8f0;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .control-group label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .control-group label svg {
+            color: var(--primary-color);
+        }
+
+        .control-group select, 
+        .control-group input[type="number"] {
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            color: #0f172a;
+            background-color: #f8fafc;
+            outline: none;
+            transition: all 0.2s ease;
+            width: 100%;
+            height: 42px;
+        }
+
+        .control-group select:focus, 
+        .control-group input[type="number"]:focus {
+            border-color: var(--primary-color);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .button-row {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            height: 44px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .btn-print {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            flex: 2;
+            min-width: 220px;
+            box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-print:hover {
+            background-color: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-motto {
+            background-color: #f1f5f9;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .btn-motto:hover {
+            background-color: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .btn-motto:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .spinner {
+            width: 14px;
+            height: 14px;
+            border: 2px solid currentColor;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Container A4 Page */
+        .a4-page {
+            background: #ffffff;
+            width: 210mm;
+            height: 297mm;
+            padding: 12mm 15mm;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            position: relative;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+            margin-bottom: 40px;
+            border-radius: 4px;
+        }
+
+        /* Landscape Mode in preview */
+        .a4-page.landscape {
+            width: 297mm;
+            height: 210mm;
+            padding: 8mm 12mm;
+        }
+
+        /* Fonts */
+        .font-inter { font-family: 'Inter', sans-serif; }
+        .font-montserrat { font-family: 'Montserrat', sans-serif; }
+        .font-merriweather { font-family: 'Merriweather', serif; }
+        .font-oswald { font-family: 'Oswald', sans-serif; }
+        .font-courier { font-family: 'Courier Prime', monospace; }
+
+        /* Calendar Header */
+        .calendar-header {
+            text-align: center;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .calendar-header h2 {
+            font-size: calc(84px * var(--font-scale));
+            font-weight: 900;
+            line-height: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            color: #000000;
+        }
+
+        .a4-page.landscape .calendar-header h2 {
+            font-size: calc(60px * var(--font-scale));
+        }
+
+        .calendar-header .year-display {
+            font-size: calc(60px * var(--font-scale));
+            font-weight: 700;
+            color: #000000;
+            margin-top: 4px;
+            line-height: 1;
+        }
+
+        .a4-page.landscape .calendar-header .year-display {
+            font-size: calc(42px * var(--font-scale));
+        }
+
+        /* Motto Container */
+        .motto-container {
+            margin: 6px 0 10px 0;
+            text-align: center;
+            display: none;
+            position: relative;
+        }
+
+        .motto-text {
+            font-size: calc(15px * var(--font-scale));
+            font-style: italic;
+            color: #1e293b;
+            font-weight: 500;
+            line-height: 1.3;
+            max-width: 90%;
+            margin: 0 auto;
+            padding: 4px 12px;
+            outline: none;
+            border-radius: 4px;
+        }
+
+        .motto-text:hover {
+            background-color: #f8fafc;
+        }
+
+        .btn-remove-motto {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            padding: 4px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+        }
+
+        .btn-remove-motto:hover {
+            color: #ef4444;
+        }
+
+        /* Calendar Grid Table */
+        .calendar-grid {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            flex-grow: 1;
+        }
+
+        .calendar-grid th, 
+        .calendar-grid td {
+            border: 2px solid var(--border-color);
+            text-align: center;
+            vertical-align: top;
+        }
+
+        /* Day names header */
+        .calendar-grid th {
+            font-size: calc(24px * var(--font-scale));
+            font-weight: 900;
+            text-transform: uppercase;
+            padding: 6px 2px;
+            background-color: #e5e7eb;
+            color: #000000;
+            height: 38px;
+        }
+
+        .a4-page.landscape .calendar-grid th {
+            font-size: calc(20px * var(--font-scale));
+            padding: 4px 2px;
+            height: 32px;
+        }
+
+        /* Sunday Header Column */
+        .calendar-grid th.sunday-col {
+            background-color: #fca5a5;
+            color: #991b1b;
+        }
+
+        /* Date cells */
+        .calendar-grid td {
+            height: calc((100% - 38px) / 6);
+            padding: 4px 6px;
+            position: relative;
+            background-color: #ffffff;
+        }
+
+        .date-number {
+            font-size: calc(57px * var(--font-scale));
+            font-weight: 900;
+            line-height: 1;
+            color: #000000;
+            display: block;
+            text-align: left;
+        }
+
+        .a4-page.landscape .date-number {
+            font-size: calc(44px * var(--font-scale));
+        }
+
+        /* Other month dates */
+        .calendar-grid td.other-month {
+            background-color: #f8fafc;
+        }
+
+        .calendar-grid td.other-month .date-number {
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        /* Sunday & Holidays styling */
+        .calendar-grid td.sunday .date-number,
+        .calendar-grid td.holiday .date-number {
+            color: #dc2626 !important;
+        }
+
+        /* Saturdays styling */
+        .calendar-grid td.saturday-blue .date-number {
+            color: #2563eb !important;
+        }
+
+        .calendar-grid td.saturday-red .date-number {
+            color: #dc2626 !important;
+        }
+
+        /* Holiday Name Label */
+        .holiday-label {
+            font-size: calc(10px * var(--font-scale));
+            font-weight: 700;
+            color: #dc2626;
+            text-transform: uppercase;
+            line-height: 1.1;
+            margin-top: 4px;
+            text-align: left;
+            word-break: break-word;
+        }
+
+        /* Print media styles */
+        @media print {
+            @page {
+                margin: 0;
+            }
+
+            html, body {
+                width: 100% !important;
+                height: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background-color: #ffffff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .controls-panel, .app-header, .btn-remove-motto {
+                display: none !important;
+            }
+
+            .a4-page, .a4-page.landscape {
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                width: 100% !important;
+                height: 100vh !important;
+                max-width: 100% !important;
+                max-height: 100vh !important;
+                margin: 0 !important;
+                box-sizing: border-box !important;
+                page-break-after: avoid !important;
+                page-break-inside: avoid !important;
+                overflow: hidden !important;
+            }
+
+            .a4-page {
+                padding: 10mm 12mm !important;
+            }
+
+            .a4-page.landscape {
+                padding: 6mm 10mm !important;
+            }
+
+            .calendar-grid {
+                width: 100% !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-header">
+        <div class="header-brand">
+            <div class="header-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            </div>
+            <div class="header-text">
+                <h1 id="uiAppTitle">Wall Calendar Print Studio</h1>
+                <p id="uiAppSub">Minimalist printable A4 calendar generator with European holidays</p>
+            </div>
+        </div>
+
+        <div class="ui-lang-picker">
+            <label for="uiLanguageSelect" style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                <span id="uiLangLabel">Kraj:</span>
+            </label>
+            <select id="uiLanguageSelect" style="border:none;background:transparent;font-weight:800;font-size:15px;color:#1e40af;cursor:pointer;outline:none;">
+                <option value="en" selected>English</option>
+                <option value="pl">Polski</option>
+                <option value="de">Deutsch</option>
+                <option value="fr">Français</option>
+                <option value="es">Español</option>
+                <option value="it">Italiano</option>
+                <option value="nl">Nederlands</option>
+                <option value="cs">Čeština</option>
+                <option value="sk">Slovenčina</option>
+                <option value="hu">Magyar</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="controls-panel">
+        <div class="control-group">
+            <label for="monthSelect">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                <span id="lblMonth">Month</span>
+            </label>
+            <select id="monthSelect"></select>
+        </div>
+
+        <div class="control-group">
+            <label for="yearInput">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <span id="lblYear">Year</span>
+            </label>
+            <input type="number" id="yearInput" min="1900" max="2100" value="2026">
+        </div>
+
+        <div class="control-group">
+            <label for="orientationSelect">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12" y2="18.01"></line></svg>
+                <span id="lblOrientation">Orientation</span>
+            </label>
+            <select id="orientationSelect">
+                <option value="portrait" selected id="optPortrait">Portrait</option>
+                <option value="landscape" id="optLandscape">Landscape</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label for="fontSelect">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"></path><path d="M9 20h6"></path><path d="M12 4v16"></path></svg>
+                <span id="lblFont">Font Family</span>
+            </label>
+            <select id="fontSelect">
+                <option value="font-inter" selected>Sans-Serif (Inter)</option>
+                <option value="font-montserrat">Bold (Montserrat)</option>
+                <option value="font-merriweather">Serif (Merriweather)</option>
+                <option value="font-oswald">Tall Print (Oswald)</option>
+                <option value="font-courier">Typewriter (Courier)</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label for="textSizeSelect">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20"></path><path d="M6 16V7"></path><path d="M4 9h4"></path><path d="M15 16V4"></path><path d="M12 7h6"></path></svg>
+                <span id="lblTextSize">Text Size</span>
+            </label>
+            <select id="textSizeSelect">
+                <option value="0.75">Small (75%)</option>
+                <option value="0.85">Medium (85%)</option>
+                <option value="1" selected>Normal (100%)</option>
+                <option value="1.15">Large (115%)</option>
+                <option value="1.3">Extra Large (130%)</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label for="saturdaySelect">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line></svg>
+                <span id="lblSaturday">Saturdays</span>
+            </label>
+            <select id="saturdaySelect">
+                <option value="default" id="optSatDefault">Standard Black</option>
+                <option value="blue" selected id="optSatBlue">Blue Color</option>
+                <option value="red" id="optSatRed">Red like Sunday</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label for="holidaysSelect">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+                <span id="lblHolidays">Public Holidays</span>
+            </label>
+            <select id="holidaysSelect">
+                <option value="full" selected id="optHolFull">Show names & red color</option>
+                <option value="color" id="optHolColor">Red color only</option>
+                <option value="none" id="optHolNone">Disable holidays</option>
+            </select>
+        </div>
+
+        <div class="control-group">
+            <label for="mottoCategorySelect">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                <span id="lblMottoCat">Quote Category</span>
+            </label>
+            <select id="mottoCategorySelect">
+                <option value="proverb" id="optCatProverb">Proverb / Wisdom</option>
+                <option value="motivational" id="optCatMotiv">Motivational Quote</option>
+                <option value="thought" id="optCatThought">Aphorism / Reflection</option>
+            </select>
+        </div>
+
+        <div class="button-row">
+            <button class="btn-action btn-motto" id="btnGenerateMotto" onclick="generateMotto()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
+                <span id="mottoBtnText">Add Quote / Motto</span>
+            </button>
+            <button class="btn-action btn-print" onclick="window.print()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                <span id="lblBtnPrint">Print Calendar (A4)</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="a4-page font-inter" id="a4Page">
+        <div class="calendar-header">
+            <h2 id="monthTitle">SEPTEMBER</h2>
+            <div class="year-display" id="yearTitle">2026</div>
+        </div>
+
+        <!-- Banner for Quote / Motto -->
+        <div class="motto-container" id="mottoContainer">
+            <div class="motto-text" id="mottoText" contenteditable="true" title="Click to edit quote"></div>
+            <button class="btn-remove-motto" onclick="removeMotto()" title="Remove quote">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+
+        <table class="calendar-grid">
+            <thead>
+                <tr id="daysHeaderRow">
+                    <th>MON</th>
+                    <th>TUE</th>
+                    <th>WED</th>
+                    <th>THU</th>
+                    <th>FRI</th>
+                    <th>SAT</th>
+                    <th class="sunday-col">SUN</th>
+                </tr>
+            </thead>
+            <tbody id="calendarBody">
+                <!-- Dynamically generated days -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        /* International Localization Dictionary */
+        const translations = {
+            en: {
+                uiLangLabel: "Country",
+                appTitle: "Wall Calendar Print Studio",
+                appSub: "Minimalist printable A4 calendar generator with European holidays",
+                lblCountry: "Country / Holidays",
+                lblMonth: "Month",
+                lblYear: "Year",
+                lblOrientation: "Orientation",
+                optPortrait: "Portrait",
+                optLandscape: "Landscape",
+                lblFont: "Font Family",
+                lblTextSize: "Text Size",
+                lblSaturday: "Saturdays",
+                optSatDefault: "Standard Black",
+                optSatBlue: "Blue Color",
+                optSatRed: "Red like Sunday",
+                lblHolidays: "Public Holidays",
+                optHolFull: "Show names & red color",
+                optHolColor: "Red color only",
+                optHolNone: "Disable holidays",
+                lblMottoCat: "Quote Category",
+                optCatProverb: "Proverb / Wisdom",
+                optCatMotiv: "Motivational Quote",
+                optCatThought: "Aphorism / Reflection",
+                btnMotto: "Add Quote / Motto",
+                mottoFetching: "Generating...",
+                btnPrint: "Print Calendar (A4)",
+                months: ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"],
+                days: ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+            },
+            pl: {
+                uiLangLabel: "Kraj",
+                appTitle: "Drukarnia Kalendarzy Ściennych A4",
+                appSub: "Generator minimalistycznych kart kalendarza ze świętami europejskimi",
+                lblCountry: "Kraj / Święta",
+                lblMonth: "Miesiąc",
+                lblYear: "Rok",
+                lblOrientation: "Orientacja",
+                optPortrait: "Pionowa (Portrait)",
+                optLandscape: "Pozioma (Landscape)",
+                lblFont: "Krój Czcionki",
+                lblTextSize: "Wielkość tekstu",
+                lblSaturday: "Soboty",
+                optSatDefault: "Standardowa czarna",
+                optSatBlue: "Niebieska",
+                optSatRed: "Czerwona jak niedziela",
+                lblHolidays: "Święta państwowe",
+                optHolFull: "Pokaż nazwy i czerwony kolor",
+                optHolColor: "Tylko czerwony kolor",
+                optHolNone: "Wyłącz oznaczenia",
+                lblMottoCat: "Kategoria Cytatu",
+                optCatProverb: "Przysłowie / Mądrość",
+                optCatMotiv: "Cytat motywacyjny",
+                optCatThought: "Aforyzm / Myśl",
+                btnMotto: "Dodaj Cytat / Przysłowie",
+                mottoFetching: "Generowanie...",
+                btnPrint: "Drukuj Kalendarz (A4)",
+                months: ["STYCZEŃ", "LUTY", "MARZEC", "KWIECIEŃ", "MAJ", "CZERWIEC", "LIPIEC", "SIERPIEŃ", "WRZESIEŃ", "PAŹDZIERNIK", "LISTOPAD", "GRUDZIEŃ"],
+                days: ["PON", "WT", "ŚR", "CZW", "PT", "SOB", "NIEDZ"]
+            },
+            de: {
+                uiLangLabel: "Land",
+                appTitle: "Wandkalender Druckstudio",
+                appSub: "Minimalistischer A4-Kalendergenerator mit europäischen Feiertagen",
+                lblCountry: "Land / Feiertage",
+                lblMonth: "Monat",
+                lblYear: "Jahr",
+                lblOrientation: "Ausrichtung",
+                optPortrait: "Hochformat",
+                optLandscape: "Querformat",
+                lblFont: "Schriftart",
+                lblTextSize: "Textgröße",
+                lblSaturday: "Samstage",
+                optSatDefault: "Standard Schwarz",
+                optSatBlue: "Blau hervorgehoben",
+                optSatRed: "Rot wie Sonntag",
+                lblHolidays: "Feiertage",
+                optHolFull: "Namen & Rot anzeigen",
+                optHolColor: "Nur rote Farbe",
+                optHolNone: "Feiertage ausblenden",
+                lblMottoCat: "Zitat-Kategorie",
+                optCatProverb: "Sprichwort / Weisheit",
+                optCatMotiv: "Motivation",
+                optCatThought: "Aphorismus / Gedanke",
+                btnMotto: "Zitat hinzufügen",
+                mottoFetching: "Wird geladen...",
+                btnPrint: "Kalender drucken (A4)",
+                months: ["JANUAR", "FEBRUAR", "MÄRZ", "APRIL", "MAI", "JUNI", "JULI", "AUGUST", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DEZEMBER"],
+                days: ["MO", "DI", "MI", "DO", "FR", "SA", "SO"]
+            },
+            fr: {
+                uiLangLabel: "Pays",
+                appTitle: "Atelier de Calendriers Mural A4",
+                appSub: "Générateur de calendrier A4 imprimable avec jours fériés européens",
+                lblCountry: "Pays / Jours fériés",
+                lblMonth: "Mois",
+                lblYear: "Année",
+                lblOrientation: "Orientation",
+                optPortrait: "Portrait",
+                optLandscape: "Paysage",
+                lblFont: "Police de caractères",
+                lblTextSize: "Taille du texte",
+                lblSaturday: "Samedis",
+                optSatDefault: "Noir standard",
+                optSatBlue: "Couleur bleue",
+                optSatRed: "Rouge comme dimanche",
+                lblHolidays: "Jours fériés",
+                optHolFull: "Afficher noms & rouge",
+                optHolColor: "Couleur rouge seule",
+                optHolNone: "Désactiver jours fériés",
+                lblMottoCat: "Catégorie de citation",
+                optCatProverb: "Proverbe / Sagesse",
+                optCatMotiv: "Citation motivante",
+                optCatThought: "Pensée / Aphorisme",
+                btnMotto: "Ajouter une citation",
+                mottoFetching: "Génération...",
+                btnPrint: "Imprimer Calendrier (A4)",
+                months: ["JANVIER", "FÉVRIER", "MARS", "AVRIL", "MAI", "JUIN", "JUILLET", "AOÛT", "SEPTEMBRE", "OCTOBRE", "NOVEMBRE", "DÉCEMBRE"],
+                days: ["LUN", "MAR", "MER", "JEU", "VEN", "SAM", "DIM"]
+            },
+            es: {
+                uiLangLabel: "País",
+                appTitle: "Imprenta de Calendarios de Pared",
+                appSub: "Generador de calendarios A4 para imprimir con festivos europeos",
+                lblCountry: "País / Festivos",
+                lblMonth: "Mes",
+                lblYear: "Año",
+                lblOrientation: "Orientación",
+                optPortrait: "Vertical",
+                optLandscape: "Horizontal",
+                lblFont: "Tipografía",
+                lblTextSize: "Tamaño de texto",
+                lblSaturday: "Sábados",
+                optSatDefault: "Negro estándar",
+                optSatBlue: "Color azul",
+                optSatRed: "Rojo como el domingo",
+                lblHolidays: "Días festivos",
+                optHolFull: "Mostrar nombres y rojo",
+                optHolColor: "Solo color rojo",
+                optHolNone: "Desactivar festivos",
+                lblMottoCat: "Categoría de cita",
+                optCatProverb: "Refrán / Sabiduría",
+                optCatMotiv: "Frase motivacional",
+                optCatThought: "Pensamiento / Reflexión",
+                btnMotto: "Añadir Cita / Refrán",
+                mottoFetching: "Generando...",
+                btnPrint: "Imprimir Calendario (A4)",
+                months: ["ENERO", "FEBRERO", "MARZO", "ABRIL", "MAYO", "JUNIO", "JULIO", "AGOSTO", "SEPTIEMBRE", "OCTUBRE", "NOVIEMBRE", "DICIEMBRE"],
+                days: ["LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB", "DOM"]
+            },
+            it: {
+                uiLangLabel: "Paese",
+                appTitle: "Studio Calendari da Parete A4",
+                appSub: "Generatore di calendari A4 stampabili con festività europee",
+                lblCountry: "Paese / Festività",
+                lblMonth: "Mese",
+                lblYear: "Anno",
+                lblOrientation: "Orientamento",
+                optPortrait: "Verticale",
+                optLandscape: "Orizzontale",
+                lblFont: "Carattere",
+                lblTextSize: "Dimensione testo",
+                lblSaturday: "Sabati",
+                optSatDefault: "Nero standard",
+                optSatBlue: "Colore blu",
+                optSatRed: "Rosso come domenica",
+                lblHolidays: "Giorni festivi",
+                optHolFull: "Mostra nomi e rosso",
+                optHolColor: "Solo colore rosso",
+                optHolNone: "Disattiva festività",
+                lblMottoCat: "Categoria citazione",
+                optCatProverb: "Proverbio / Saggezza",
+                optCatMotiv: "Citazione motivazionale",
+                optCatThought: "Aforisma / Pensiero",
+                btnMotto: "Aggiungi Citazione",
+                mottoFetching: "Generazione...",
+                btnPrint: "Stampa Calendario (A4)",
+                months: ["GENNAIO", "FEBBRAIO", "MARZO", "APRILE", "MAGGIO", "GIUGNO", "LUGLIO", "AGOSTO", "SETTEMBRE", "OTTOBRE", "NOVEMBRE", "DICEMBRE"],
+                days: ["LUN", "MAR", "MER", "GIO", "VEN", "SAB", "DOM"]
+            },
+            nl: {
+                uiLangLabel: "Land",
+                appTitle: "Wandkalender Print Studio A4",
+                appSub: "Minimalistische printbare A4-kalendergenerator met Europese feestdagen",
+                lblCountry: "Land / Feestdagen",
+                lblMonth: "Maand",
+                lblYear: "Jaar",
+                lblOrientation: "Oriëntatie",
+                optPortrait: "Staand",
+                optLandscape: "Liggend",
+                lblFont: "Lettertype",
+                lblTextSize: "Tekstgrootte",
+                lblSaturday: "Zaterdagen",
+                optSatDefault: "Standaard Zwart",
+                optSatBlue: "Blauwe kleur",
+                optSatRed: "Rood zoals zondag",
+                lblHolidays: "Feestdagen",
+                optHolFull: "Namen & rood tonen",
+                optHolColor: "Alleen rode kleur",
+                optHolNone: "Feestdagen uitschakelen",
+                lblMottoCat: "Citaat Categorie",
+                optCatProverb: "Spreuk / Wijsheid",
+                optCatMotiv: "Motiverende quote",
+                optCatThought: "Gedachte / Aforisme",
+                btnMotto: "Citaat Toevoegen",
+                mottoFetching: "Genereren...",
+                btnPrint: "Kalender Afdrukken (A4)",
+                months: ["JANUARI", "FEBRUARI", "MAART", "APRIL", "MEI", "JUNI", "JULI", "AUGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DECEMBER"],
+                days: ["MA", "DI", "WO", "DO", "VR", "ZA", "ZO"]
+            },
+            cs: {
+                uiLangLabel: "Země",
+                appTitle: "Tiskárna Nástěnných Kalendářů A4",
+                appSub: "Generátor minimalistických A4 kalendářů s evropskými svátky",
+                lblCountry: "Země / Svátky",
+                lblMonth: "Měsíc",
+                lblYear: "Rok",
+                lblOrientation: "Orientace",
+                optPortrait: "Na výšku",
+                optLandscape: "Na šířku",
+                lblFont: "Písmo",
+                lblTextSize: "Velikost textu",
+                lblSaturday: "Soboty",
+                optSatDefault: "Standardní černá",
+                optSatBlue: "Modrá barva",
+                optSatRed: "Červená jako neděle",
+                lblHolidays: "Státní svátky",
+                optHolFull: "Zobrazit názvy a červenou",
+                optHolColor: "Pouze červená barva",
+                optHolNone: "Vypnout svátky",
+                lblMottoCat: "Kategorie citátu",
+                optCatProverb: "Přísloví / Moudrost",
+                optCatMotiv: "Motivační citát",
+                optCatThought: "Aforismus / Myšlenka",
+                btnMotto: "Přidat citát / Přísloví",
+                mottoFetching: "Generování...",
+                btnPrint: "Vytisknout kalendář (A4)",
+                months: ["LEDEN", "ÚNOR", "BŘEZEN", "DUBEN", "KVĚTEN", "ČERVEN", "ČERVENEC", "SRPEN", "ZÁŘÍ", "ŘÍJEN", "LISTOPAD", "PROSINEC"],
+                days: ["PO", "ÚT", "ST", "ČT", "PÁ", "SO", "NE"]
+            },
+            sk: {
+                uiLangLabel: "Krajina",
+                appTitle: "Tlačiareň Nástenných Kalendárov A4",
+                appSub: "Generátor minimalistických A4 kalendárov s európskymi sviatkami",
+                lblCountry: "Krajina / Sviatky",
+                lblMonth: "Mesiac",
+                lblYear: "Rok",
+                lblOrientation: "Orientácia",
+                optPortrait: "Na výšku",
+                optLandscape: "Na šírku",
+                lblFont: "Písmo",
+                lblTextSize: "Veľkosť textu",
+                lblSaturday: "Soboty",
+                optSatDefault: "Štandardná čierna",
+                optSatBlue: "Modrá farba",
+                optSatRed: "Červená ako nedeľa",
+                lblHolidays: "Štátne sviatky",
+                optHolFull: "Zobraziť názvy a červenú",
+                optHolColor: "Iba červená farba",
+                optHolNone: "Vypnúť sviatky",
+                lblMottoCat: "Kategória citátu",
+                optCatProverb: "Príslovie / Múdrosť",
+                optCatMotiv: "Motivačný citát",
+                optCatThought: "Aforizmus / Myšlienka",
+                btnMotto: "Pridať citát / Príslovie",
+                mottoFetching: "Generovanie...",
+                btnPrint: "Vytlačiť kalendár (A4)",
+                months: ["JANUÁR", "FEBRUÁR", "MAREC", "APRÍL", "MÁJ", "JÚN", "JÚL", "AUGUST", "SEPTEMBER", "OKTÓBER", "NOVEMBER", "DECEMBER"],
+                days: ["PO", "UT", "ST", "ŠT", "PI", "SO", "NE"]
+            },
+            hu: {
+                uiLangLabel: "Ország",
+                appTitle: "A4 Fali Naptár Nyomtató",
+                appSub: "Minimalista nyomtatható A4 naptár generátor európai ünnepekkel",
+                lblCountry: "Ország / Ünnepek",
+                lblMonth: "Hónap",
+                lblYear: "Év",
+                lblOrientation: "Tájolás",
+                optPortrait: "Alló",
+                optLandscape: "Fekvő",
+                lblFont: "Betűtípus",
+                lblTextSize: "Szövegméret",
+                lblSaturday: "Szombatok",
+                optSatDefault: "Alapértelmezett fekete",
+                optSatBlue: "Kék szín",
+                optSatRed: "Piros mint a vasárnap",
+                lblHolidays: "Munkaszüneti napok",
+                optHolFull: "Név és piros szín megjelenítése",
+                optHolColor: "Csak piros szín",
+                optHolNone: "Ünnepek kikapcsolása",
+                lblMottoCat: "Idézet kategória",
+                optCatProverb: "Közmondás / Bölcsesség",
+                optCatMotiv: "Motivációs idézet",
+                optCatThought: "Aforizma / Gondolat",
+                btnMotto: "Idézet hozzáadása",
+                mottoFetching: "Generálás...",
+                btnPrint: "Naptár nyomtatása (A4)",
+                months: ["JANUÁR", "FEBRUÁR", "MÁRCIUS", "ÁPRILIS", "MÁJUS", "JÚNIUS", "JÚLIUS", "AUGUSZTUS", "SZEPTEMBER", "OKTÓBER", "NOVEMBER", "DECEMBER"],
+                days: ["HÉ", "KED", "SZE", "CSÜ", "PÉN", "SZO", "VAS"]
+            }
+        };
+
+        /* Default Mottos Fallback Dictionary */
+        const offlineMottos = {
+            en: {
+                proverb: ["Every cloud has a silver lining.", "Action speaks louder than words.", "Time and tide wait for no man."],
+                motivational: ["The best time for new beginnings is now.", "Small steps lead to big achievements.", "Make today count."],
+                thought: ["Time is what we want most, but what we use worst.", "Simplicity is the ultimate sophistication.", "Peace begins with a smile."]
+            },
+            pl: {
+                proverb: ["Co ma być, to będzie.", "Zgoda buduje, niezgoda rujnuje.", "Czas to pieniądz."],
+                motivational: ["Najlepszy czas na działanie jest właśnie teraz.", "Małe kroki prowadzą do wielkich celów.", "Każdy dzień to nowa szansa."],
+                thought: ["Czas to najcenniejsza rzecz, jaką człowiek posiada.", "Spokój ducha to najwyższa forma sukcesu.", "Piękno tkwi w prostocie."]
+            },
+            de: {
+                proverb: ["Aller Anfang ist schwer.", "Übung macht den Meister.", "Zeit ist Geld."],
+                motivational: ["Der beste Zeitpunkt für einen Neuanfang ist jetzt.", "Große Dinge entstehen durch viele kleine Schritte.", "Nutze den Tag."],
+                thought: ["Die Zeit vergeht wie im Fluge, genießen wir jeden Moment.", "In der Ruhe liegt die Kraft.", "Die schönsten Dinge sind oft ganz einfach."]
+            },
+            fr: {
+                proverb: ["Petit à petit, l'oiseau fait son nid.", "Vouloir, c'est pouvoir.", "Le temps, c'est de l'argent."],
+                motivational: ["Le meilleur moment pour commencer, c'est maintenant.", "Chaque jour est une nouvelle opportunité.", "Voyez grand, commencez petit."],
+                thought: ["Le temps est précieux, savourons chaque instant.", "La simplicité est la clé du bonheur.", "La paix commence par un sourire."]
+            },
+            es: {
+                proverb: ["No hay mal que por bien no venga.", "Querer es poder.", "El tiempo es oro."],
+                motivational: ["El mejor momento para empezar es hoy.", "Paso a paso se llega lejos.", "Haz que cada día cuente."],
+                thought: ["El tiempo es lo más valioso que tenemos.", "La paz mental es el verdadero éxito.", "La belleza está en lo simple."]
+            },
+            it: {
+                proverb: ["Chi va piano va sano e va lontano.", "Volere è potere.", "Il tempo è denaro."],
+                motivational: ["Il momento migliore per iniziare è adesso.", "Piccoli passi portano a grandi risultati.", "Cogli l'attimo."],
+                thought: ["Il tempo è il bene più prezioso.", "La semplicità è la massima raffinatezza.", "Sorridi alla vita."]
+            },
+            nl: {
+                proverb: ["Oost west, thuis best.", "Waar ein wil is, is een weg.", "Tijd is geld."],
+                motivational: ["Het beste moment om te beginnen is nu.", "Kleine stappen leiden tot grote successen.", "Maak van elke dag wat moois."],
+                thought: ["Tijd is ons kostbaarste bezit.", "Rust en eenvoud brengen vreugde.", "Geniet van de kleine dingen."]
+            },
+            cs: {
+                proverb: ["Kdo jinému jámu kopá, sám do ní padá.", "Ranní ptáče dál doskáče.", "Trpělivost přináší růže."],
+                motivational: ["Nejlepší čas začít je právě teď.", "Malé kroky vedou k velkým cílům.", "Každý den je nová příležitost."],
+                thought: ["Čas je to nejcennější, co máme.", "V jednoduchosti je krása.", "Klid v duši je největší bohatství."]
+            },
+            sk: {
+                proverb: ["Kto druhému jamu kope, sám do nej padá.", "Ranné vtáča doskáče ďalej.", "Trpezlivosť ruže prináša."],
+                motivational: ["Najlepší čas začať je práve teraz.", "Malé kroky vedú k veľkým cieľom.", "Každý deň je nová šanca."],
+                thought: ["Čas je najcennejší dar.", "V jednoduchosti je krása.", "Pokoj v duši je najväčšie bohatstvo."]
+            },
+            hu: {
+                proverb: ["Ki mint veti ágyát, úgy alussza álmát.", "Lassan járj, tovább érsz.", "Türelem rózsát terem."],
+                motivational: ["A legjobb idő az indulásra most van.", "A kis lépések nagy eredményekhez vezetnek.", "Minden nap egy új lehetőség."],
+                thought: ["Az idő a legértékesebb kincsünk.", "A szépség az egyszerűségben rejlik.", "A belső béke a legnagyobb siker."]
+            }
+        };
+
+        // DOM Element references
+        const uiLanguageSelect = document.getElementById('uiLanguageSelect');
+        const monthSelect = document.getElementById('monthSelect');
+        const yearInput = document.getElementById('yearInput');
+        const orientationSelect = document.getElementById('orientationSelect');
+        const fontSelect = document.getElementById('fontSelect');
+        const textSizeSelect = document.getElementById('textSizeSelect');
+        const saturdaySelect = document.getElementById('saturdaySelect');
+        const holidaysSelect = document.getElementById('holidaysSelect');
+        const mottoCategorySelect = document.getElementById('mottoCategorySelect');
+
+        const a4Page = document.getElementById('a4Page');
+        const monthTitle = document.getElementById('monthTitle');
+        const yearTitle = document.getElementById('yearTitle');
+        const calendarBody = document.getElementById('calendarBody');
+        const daysHeaderRow = document.getElementById('daysHeaderRow');
+        const printOrientationStyle = document.getElementById('printOrientationStyle');
+        const mottoContainer = document.getElementById('mottoContainer');
+        const mottoText = document.getElementById('mottoText');
+        const btnGenerateMotto = document.getElementById('btnGenerateMotto');
+        const mottoBtnText = document.getElementById('mottoBtnText');
+
+        // Language to Country mapping for automatic holiday calculation
+        const langCountryMap = {
+            en: 'GB',
+            de: 'DE',
+            fr: 'FR',
+            es: 'ES',
+            it: 'IT',
+            pl: 'PL',
+            nl: 'NL',
+            cs: 'CZ',
+            sk: 'SK',
+            hu: 'HU'
+        };
+
+        /* Easter Calculation - Western Church (Meeus/Jones/Butcher algorithm) */
+        function getWesternEaster(year) {
+            const a = year % 19;
+            const b = Math.floor(year / 100);
+            const c = year % 100;
+            const d = Math.floor(b / 4);
+            const e = b % 4;
+            const f = Math.floor((b + 8) / 25);
+            const g = Math.floor((b - f + 1) / 3);
+            const h = (19 * a + b - d - g + 15) % 30;
+            const i = Math.floor(c / 4);
+            const k = c % 4;
+            const l = (32 + 2 * e + 2 * i - h - k) % 7;
+            const m = Math.floor((a + 11 * h + 22 * l) / 451);
+            const month = Math.floor((h + l - 7 * m + 114) / 31) - 1;
+            const day = ((h + l - 7 * m + 114) % 31) + 1;
+            return new Date(year, month, day);
+        }
+
+        /* Easter Calculation - Orthodox Church */
+        function getOrthodoxEaster(year) {
+            const a = year % 4;
+            const b = year % 7;
+            const c = year % 19;
+            const d = (19 * c + 15) % 30;
+            const e = (2 * a + 4 * b - d + 34) % 7;
+            const month = Math.floor((d + e + 114) / 31) - 1;
+            const day = ((d + e + 114) % 31) + 1;
+            // Convert Julian date to Gregorian (add 13 days for 1900-2099)
+            const julianDate = new Date(year, month, day);
+            julianDate.setDate(julianDate.getDate() + 13);
+            return julianDate;
+        }
+
+        /* Helper to get dynamic Nth weekday in a month */
+        function getNthWeekdayOfMonth(year, month, weekday, n) {
+            // weekday: 1 = Mon, ..., 7 = Sun
+            let date = new Date(year, month, 1);
+            let count = 0;
+            while (date.getMonth() === month) {
+                let currentDay = date.getDay();
+                if (currentDay === 0) currentDay = 7;
+                if (currentDay === weekday) {
+                    count++;
+                    if (count === n) return date.getDate();
+                }
+                date.setDate(date.getDate() + 1);
+            }
+            return null;
+        }
+
+        /* Helper to get Last weekday of month */
+        function getLastWeekdayOfMonth(year, month, weekday) {
+            let date = new Date(year, month + 1, 0);
+            while (date.getMonth() === month) {
+                let currentDay = date.getDay();
+                if (currentDay === 0) currentDay = 7;
+                if (currentDay === weekday) return date.getDate();
+                date.setDate(date.getDate() - 1);
+            }
+            return null;
+        }
+
+        function getCountryHolidays(countryCode, year) {
+            const holidays = {};
+            function addH(m, d, name) {
+                holidays[`${m}-${d}`] = name;
+            }
+
+            const wEaster = getWesternEaster(year);
+            const addRelW = (offsetDays, name) => {
+                const dt = new Date(wEaster);
+                dt.setDate(wEaster.getDate() + offsetDays);
+                addH(dt.getMonth(), dt.getDate(), name);
+            };
+
+            if (countryCode === 'GB') { // United Kingdom
+                addH(0, 1, "New Year's Day");
+                addRelW(-2, "Good Friday");
+                addRelW(1, "Easter Monday");
+                const earlyMay = getNthWeekdayOfMonth(year, 4, 1, 1); // 1st Mon of May
+                if (earlyMay) addH(4, earlyMay, "Early May Bank Holiday");
+                const springBank = getLastWeekdayOfMonth(year, 4, 1); // Last Mon of May
+                if (springBank) addH(4, springBank, "Spring Bank Holiday");
+                const summerBank = getLastWeekdayOfMonth(year, 7, 1); // Last Mon of Aug
+                if (summerBank) addH(7, summerBank, "Summer Bank Holiday");
+                addH(11, 25, "Christmas Day");
+                addH(11, 26, "Boxing Day");
+            } 
+            else if (countryCode === 'DE') { // Germany
+                addH(0, 1, "Neujahr");
+                addRelW(-2, "Karfreitag");
+                addRelW(1, "Ostermontag");
+                addH(4, 1, "Tag der Arbeit");
+                addRelW(39, "Christi Himmelfahrt");
+                addRelW(50, "Pfingstmontag");
+                addRelW(60, "Fronleichnam");
+                addH(9, 3, "Tag der Deutschen Einheit");
+                addH(11, 25, "1. Weihnachtstag");
+                addH(11, 26, "2. Weihnachtstag");
+            }
+            else if (countryCode === 'FR') { // France
+                addH(0, 1, "Jour de l'An");
+                addRelW(1, "Lundi de Pâques");
+                addH(4, 1, "Fête du Travail");
+                addH(4, 8, "Victoire 1945");
+                addRelW(39, "Ascension");
+                addRelW(50, "Lundi de Pentecôte");
+                addH(6, 14, "Fête Nationale");
+                addH(7, 15, "Assomption");
+                addH(10, 1, "Toussaint");
+                addH(10, 11, "Armistice 1918");
+                addH(11, 25, "Noël");
+            }
+            else if (countryCode === 'ES') { // Spain
+                addH(0, 1, "Año Nuevo");
+                addH(0, 6, "Epifanía / Reyes");
+                addRelW(-2, "Viernes Santo");
+                addH(4, 1, "Fiesta del Trabajo");
+                addH(7, 15, "Asunción de la Virgen");
+                addH(9, 12, "Fiesta Nacional de España");
+                addH(10, 1, "Todos los Santos");
+                addH(11, 6, "Día de la Constitución");
+                addH(11, 8, "Inmaculada Concepción");
+                addH(11, 25, "Navidad");
+            }
+            else if (countryCode === 'IT') { // Italy
+                addH(0, 1, "Capodanno");
+                addH(0, 6, "Epifania");
+                addRelW(1, "Lunedì dell'Angelo / Pasquetta");
+                addH(3, 25, "Festa della Liberazione");
+                addH(4, 1, "Festa dei Lavoratori");
+                addH(5, 2, "Festa della Repubblica");
+                addH(7, 15, "Ferragosto");
+                addH(10, 1, "Tutti i Santi");
+                addH(11, 8, "Immacolata Concezione");
+                addH(11, 25, "Natale");
+                addH(11, 26, "Santo Stefano");
+            }
+            else if (countryCode === 'PL') { // Poland
+                addH(0, 1, "Nowy Rok");
+                addH(0, 6, "Trzech Króli");
+                addRelW(0, "Wielkanoc");
+                addRelW(1, "Poniedziałek Wielkanocny");
+                addH(4, 1, "Święto Pracy");
+                addH(4, 3, "Święto Konstytucji 3 Maja");
+                addRelW(49, "Zielone Świątki");
+                addRelW(60, "Boże Ciało");
+                addH(7, 15, "Wniebowzięcie NMP");
+                addH(10, 1, "Wszystkich Świętych");
+                addH(10, 11, "Święto Niepodległości");
+                addH(11, 25, "Boże Narodzenie");
+                addH(11, 26, "Drugi Dzień Świąt");
+            }
+            else if (countryCode === 'NL') { // Netherlands
+                addH(0, 1, "Nieuwjaarsdag");
+                addRelW(-2, "Goede Vrijdag");
+                addRelW(1, "Tweede Paasdag");
+                // Koningsdag (King's Day Apr 27, or Apr 26 if 27 is Sunday)
+                let kingsDay = new Date(year, 3, 27);
+                if (kingsDay.getDay() === 0) kingsDay.setDate(26);
+                addH(kingsDay.getMonth(), kingsDay.getDate(), "Koningsdag");
+                addH(4, 5, "Bevrijdingsdag");
+                addRelW(39, "Hemelvaartsdag");
+                addRelW(50, "Tweede Pinksterdag");
+                addH(11, 25, "Eerste Kerstdag");
+                addH(11, 26, "Tweede Kerstdag");
+            }
+            else if (countryCode === 'CZ') { // Czech Republic
+                addH(0, 1, "Nový rok / Den obnovy samostatného českého státu");
+                addRelW(-2, "Velký pátek");
+                addRelW(1, "Velikonoční pondělí");
+                addH(4, 1, "Svátek práce");
+                addH(4, 8, "Den vítězství");
+                addH(6, 5, "Den slovanských věrozvěstů Cyrila a Metoděje");
+                addH(6, 6, "Den upálení mistra Jana Husa");
+                addH(8, 28, "Den české státnosti");
+                addH(9, 28, "Den vzniku samostatného československého státu");
+                addH(10, 17, "Den boje za svobodu a demokracii");
+                addH(11, 24, "Štědrý den");
+                addH(11, 25, "1. svátek vánoční");
+                addH(11, 26, "2. svátek vánoční");
+            }
+            else if (countryCode === 'SK') { // Slovakia
+                addH(0, 1, "Deň vzniku Slovenskej republiky");
+                addH(0, 6, "Zjavenie Pána (Traja králi)");
+                addRelW(-2, "Veľkopiatkový piatok");
+                addRelW(1, "Veľkonočný pondelok");
+                addH(4, 1, "Sviatok práce");
+                addH(4, 8, "Deň víťazstva nad fašizmom");
+                addH(6, 5, "Sviatok svätého Cyrila a Metoda");
+                addH(7, 29, "Výročie SNP");
+                addH(8, 1, "Deň Ústavy Slovenskej republiky");
+                addH(8, 15, "Sedembolestná Panna Mária");
+                addH(10, 1, "Sviatok Všetkých svätých");
+                addH(10, 17, "Deň boja za slobodu a demokraciu");
+                addH(11, 24, "Štědrý deň");
+                addH(11, 25, "Prvý sviatok vianočný");
+                addH(11, 26, "Druhý sviatok vianočný");
+            }
+            else if (countryCode === 'HU') { // Hungary
+                addH(0, 1, "Újév");
+                addH(2, 15, "1848-as forradalom ünnepe");
+                addRelW(-2, "Nagypéntek");
+                addRelW(1, "Húsvéthétfő");
+                addH(4, 1, "A munka ünnepe");
+                addRelW(50, "Pünkösdhétfő");
+                addH(7, 20, "Szent István ünnepe");
+                addH(9, 23, "1956-os forradalom ünnepe");
+                addH(10, 1, "Mindenszentek");
+                addH(11, 25, "Karácsony");
+                addH(11, 26, "Karácsony másnapja");
+            }
+
+            return holidays;
+        }
+
+        // Update UI Text elements based on language
+        function updateUILanguage() {
+            const langKey = uiLanguageSelect.value;
+            const t = translations[langKey] || translations.en;
+
+            document.getElementById('uiAppTitle').textContent = t.appTitle;
+            document.getElementById('uiAppSub').textContent = t.appSub;
+            document.getElementById('uiLangLabel').textContent = (t.uiLangLabel || "Country") + ":";
+            document.getElementById('lblMonth').textContent = t.lblMonth;
+            document.getElementById('lblYear').textContent = t.lblYear;
+            document.getElementById('lblOrientation').textContent = t.lblOrientation;
+            document.getElementById('optPortrait').textContent = t.optPortrait;
+            document.getElementById('optLandscape').textContent = t.optLandscape;
+            document.getElementById('lblFont').textContent = t.lblFont;
+            document.getElementById('lblTextSize').textContent = t.lblTextSize;
+            document.getElementById('lblSaturday').textContent = t.lblSaturday;
+            document.getElementById('optSatDefault').textContent = t.optSatDefault;
+            document.getElementById('optSatBlue').textContent = t.optSatBlue;
+            document.getElementById('optSatRed').textContent = t.optSatRed;
+            document.getElementById('lblHolidays').textContent = t.lblHolidays;
+            document.getElementById('optHolFull').textContent = t.optHolFull;
+            document.getElementById('optHolColor').textContent = t.optHolColor;
+            document.getElementById('optHolNone').textContent = t.optHolNone;
+            document.getElementById('lblMottoCat').textContent = t.lblMottoCat;
+            document.getElementById('optCatProverb').textContent = t.optCatProverb;
+            document.getElementById('optCatMotiv').textContent = t.optCatMotiv;
+            document.getElementById('optCatThought').textContent = t.optCatThought;
+            document.getElementById('mottoBtnText').textContent = t.btnMotto;
+            document.getElementById('lblBtnPrint').textContent = t.btnPrint;
+
+            // Update Month select options preserving index
+            const currentSelectedMonth = monthSelect.value !== "" ? parseInt(monthSelect.value) : new Date().getMonth();
+            monthSelect.innerHTML = '';
+            t.months.forEach((mName, idx) => {
+                const opt = document.createElement('option');
+                opt.value = idx;
+                opt.textContent = mName;
+                if (idx === currentSelectedMonth) opt.selected = true;
+                monthSelect.appendChild(opt);
+            });
+
+            // Update Day headers
+            daysHeaderRow.innerHTML = '';
+            t.days.forEach((dayName, idx) => {
+                const th = document.createElement('th');
+                th.textContent = dayName;
+                if (idx === 6) th.classList.add('sunday-col');
+                daysHeaderRow.appendChild(th);
+            });
+
+            renderCalendar();
+        }
+
+        // Render Calendar Grid
+        function renderCalendar() {
+            const langKey = uiLanguageSelect.value;
+            const countryCode = langCountryMap[langKey] || 'GB';
+            const month = parseInt(monthSelect.value);
+            const year = parseInt(yearInput.value) || new Date().getFullYear();
+            const saturdayStyle = saturdaySelect.value;
+            const holidayMode = holidaysSelect.value;
+            const t = translations[langKey] || translations.en;
+
+            // Set Header Titles
+            monthTitle.textContent = t.months[month];
+            yearTitle.textContent = year;
+
+            calendarBody.innerHTML = '';
+
+            // Get Country Specific Holidays
+            const countryHolidays = getCountryHolidays(countryCode, year);
+
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const totalDays = lastDay.getDate();
+
+            // Monday-first index: 0 = Mon, ..., 6 = Sun
+            let startDay = firstDay.getDay() - 1;
+            if (startDay === -1) startDay = 6;
+
+            const prevMonthLastDay = new Date(year, month, 0).getDate();
+
+            let dateCounter = 1;
+            let nextMonthCounter = 1;
+
+            // 6 rows max for calendar weeks
+            for (let row = 0; row < 6; row++) {
+                const tr = document.createElement('tr');
+                let hasCurrentMonthDays = false;
+
+                for (let col = 0; col < 7; col++) {
+                    const td = document.createElement('td');
+                    
+                    // Saturday (5) & Sunday (6)
+                    if (col === 5) {
+                        if (saturdayStyle === 'blue') td.classList.add('saturday-blue');
+                        if (saturdayStyle === 'red') td.classList.add('saturday-red');
+                    }
+                    if (col === 6) {
+                        td.classList.add('sunday');
+                    }
+
+                    if (row === 0 && col < startDay) {
+                        // Previous Month days
+                        td.classList.add('other-month');
+                        const prevDate = prevMonthLastDay - (startDay - col - 1);
+                        td.innerHTML = `<span class="date-number">${prevDate}</span>`;
+                    } else if (dateCounter > totalDays) {
+                        // Next Month days
+                        td.classList.add('other-month');
+                        td.innerHTML = `<span class="date-number">${nextMonthCounter}</span>`;
+                        nextMonthCounter++;
+                    } else {
+                        // Current Month days
+                        hasCurrentMonthDays = true;
+                        const holidayKey = `${month}-${dateCounter}`;
+                        const isHolidayName = countryHolidays[holidayKey];
+
+                        if (isHolidayName && holidayMode !== 'none') {
+                            td.classList.add('holiday');
+                        }
+
+                        let cellHTML = `<span class="date-number">${dateCounter}</span>`;
+                        
+                        if (isHolidayName && holidayMode === 'full') {
+                            cellHTML += `<div class="holiday-label">${isHolidayName}</div>`;
+                        }
+
+                        td.innerHTML = cellHTML;
+                        dateCounter++;
+                    }
+
+                    tr.appendChild(td);
+                }
+
+                // Skip 6th row if it doesn't contain current month days
+                if (row === 5 && !hasCurrentMonthDays && nextMonthCounter > 7) {
+                    continue;
+                }
+
+                calendarBody.appendChild(tr);
+            }
+        }
+
+        function updateOrientation() {
+            const isLandscape = orientationSelect.value === 'landscape';
+            if (isLandscape) {
+                a4Page.classList.add('landscape');
+                printOrientationStyle.textContent = '@media print { @page { size: A4 landscape; margin: 0; } }';
+            } else {
+                a4Page.classList.remove('landscape');
+                printOrientationStyle.textContent = '@media print { @page { size: A4 portrait; margin: 0; } }';
+            }
+        }
+
+        function updateFont() {
+            a4Page.className = `a4-page ${orientationSelect.value === 'landscape' ? 'landscape' : ''} ${fontSelect.value}`;
+        }
+
+        function updateTextSize() {
+            const scale = parseFloat(textSizeSelect.value);
+            document.documentElement.style.setProperty('--font-scale', scale);
+        }
+
+        async function generateMotto() {
+            const category = mottoCategorySelect.value;
+            const monthIndex = parseInt(monthSelect.value);
+            const year = yearInput.value;
+            const uiLang = uiLanguageSelect.value;
+            const countryCode = langCountryMap[uiLang] || 'GB';
+            const currentLang = translations[uiLang] ? uiLang : 'en';
+            const monthName = translations[currentLang].months[monthIndex];
+
+            btnGenerateMotto.disabled = true;
+            mottoBtnText.innerHTML = `<span class="spinner"></span> ${translations[currentLang].mottoFetching}`;
+
+            try {
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const prompt = `Generate a short (1 sentence), inspirational proverb or quote in the language code "${currentLang}" for category "${category}" suitable for month ${monthName} ${year} in ${countryCode}. Return ONLY the quote text enclosed in quotes, without any intro or commentary.`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }]
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+                    if (text) {
+                        displayMotto(text);
+                        return;
+                    }
+                }
+                throw new Error("Fallback offline mottos");
+            } catch (err) {
+                const langMottos = offlineMottos[currentLang] || offlineMottos.en;
+                const list = langMottos[category] || langMottos.proverb;
+                const fallbackText = `"${list[monthIndex % list.length]}"`;
+                displayMotto(fallbackText);
+            } finally {
+                btnGenerateMotto.disabled = false;
+                mottoBtnText.textContent = translations[currentLang].btnMotto;
+            }
+        }
+
+        function displayMotto(text) {
+            mottoText.textContent = text.startsWith('"') ? text : `"${text}"`;
+            mottoContainer.style.display = 'block';
+        }
+
+        function removeMotto() {
+            mottoContainer.style.display = 'none';
+            mottoText.textContent = '';
+        }
+
+        // Initialize default inputs
+        const today = new Date();
+        
+        // Listeners
+        uiLanguageSelect.addEventListener('change', updateUILanguage);
+
+        monthSelect.addEventListener('change', renderCalendar);
+        yearInput.addEventListener('input', renderCalendar);
+        saturdaySelect.addEventListener('change', renderCalendar);
+        holidaysSelect.addEventListener('change', renderCalendar);
+
+        orientationSelect.addEventListener('change', () => {
+            updateOrientation();
+            renderCalendar();
+        });
+
+        fontSelect.addEventListener('change', updateFont);
+        textSizeSelect.addEventListener('change', updateTextSize);
+
+        // Initial setup
+        updateUILanguage();
+        updateOrientation();
+        updateFont();
+        updateTextSize();
+    </script>
+</body>
+</html>
